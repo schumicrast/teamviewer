@@ -110,8 +110,9 @@
       el.innerHTML = t[el.getAttribute("data-i18n")];
     });
     document.getElementById("lang-label").textContent = t.switchLabel;
-    document.getElementById("flag-en").hidden = (l === "en");
-    document.getElementById("flag-cs").hidden = (l === "cs");
+    // SVG nemá vlastnost .hidden, proto přes atribut
+    document.getElementById("flag-en").toggleAttribute("hidden", l === "en");
+    document.getElementById("flag-cs").toggleAttribute("hidden", l === "cs");
     document.getElementById("lang").setAttribute("aria-label", l === "cs" ? "Switch to English" : "Přepnout do češtiny");
     try { localStorage.setItem("lang", l); } catch (e) {}
     current = l;
