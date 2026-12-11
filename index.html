@@ -10,6 +10,12 @@
   body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
        font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
        background:linear-gradient(160deg,#eef3f9 0%,#dfe8f3 100%);color:#1d2733;padding:1.5rem}
+  .lang{position:fixed;top:16px;right:16px;display:flex;align-items:center;gap:.45rem;
+        background:#fff;border:1px solid #d5dde8;border-radius:999px;padding:.4rem .75rem .4rem .45rem;
+        font:600 .85rem system-ui,sans-serif;color:#1d2733;cursor:pointer;
+        box-shadow:0 2px 10px rgba(20,40,80,.08);transition:box-shadow .15s,transform .15s}
+  .lang:hover{box-shadow:0 4px 16px rgba(20,40,80,.16);transform:translateY(-1px)}
+  .lang svg{width:28px;height:19px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12);display:block}
   .card{background:#fff;border-radius:18px;box-shadow:0 10px 40px rgba(20,40,80,.12);
         padding:2.6rem 2.2rem 2.2rem;max-width:440px;width:100%;text-align:center}
   h1{font-size:1.5rem;margin:.2rem 0 .4rem}
@@ -24,12 +30,35 @@
   a.dl span{font-size:.9rem;opacity:.9}
   ol{text-align:left;color:#556170;line-height:1.6;padding-left:1.3rem;margin:0}
   footer{margin-top:1.6rem;font-size:.8rem;color:#8a95a3}
+  [hidden]{display:none!important}
 </style>
 </head>
 <body>
+  <button class="lang" id="lang" type="button">
+    <!-- vlajka UK (zobrazí se v české verzi) -->
+    <svg id="flag-en" viewBox="0 0 60 30" aria-hidden="true">
+      <clipPath id="uk-c"><path d="M0,0v30h60V0z"/></clipPath>
+      <clipPath id="uk-t"><path d="M30,15h30v15zv15H0zH0V0zV0h30z"/></clipPath>
+      <g clip-path="url(#uk-c)">
+        <path d="M0,0v30h60V0z" fill="#012169"/>
+        <path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/>
+        <path d="M0,0 60,30M60,0 0,30" clip-path="url(#uk-t)" stroke="#C8102E" stroke-width="4"/>
+        <path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/>
+        <path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/>
+      </g>
+    </svg>
+    <!-- vlajka ČR (zobrazí se v anglické verzi) -->
+    <svg id="flag-cs" viewBox="0 0 900 600" aria-hidden="true" hidden>
+      <rect width="900" height="600" fill="#d7141a"/>
+      <rect width="900" height="300" fill="#fff"/>
+      <path d="M450,300 0,0V600z" fill="#11457e"/>
+    </svg>
+    <span id="lang-label">English</span>
+  </button>
+
   <main class="card">
-    <h1>Vzdálená podpora</h1>
-    <p>Klikněte na tlačítko a stáhněte si program pro vzdálené připojení.</p>
+    <h1 data-i18n="title">Vzdálená podpora</h1>
+    <p data-i18n="intro">Klikněte na tlačítko a stáhněte si program pro vzdálené připojení.</p>
 
     <a class="dl" href="https://get.teamviewer.com/sicprague">
       <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -37,16 +66,68 @@
         <path d="M24 54h16M32 44v10" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
         <path d="M22 27h20M36 21l6 6-6 6M28 21l-6 6 6 6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <strong>Stáhnout TeamViewer</strong>
-      <span>QuickSupport pro Windows / Mac</span>
+      <strong data-i18n="btn">Stáhnout TeamViewer</strong>
+      <span data-i18n="btnSub">QuickSupport pro Windows / Mac</span>
     </a>
 
     <ol>
-      <li>Spusťte stažený soubor.</li>
-      <li>Nadiktujte mi zobrazené <b>ID</b> a <b>heslo</b>.</li>
+      <li data-i18n="step1">Spusťte stažený soubor.</li>
+      <li data-i18n="step2">Nadiktujte mi zobrazené <b>ID</b>.</li>
     </ol>
 
     <footer>Vladimír Šmída · S.I.C. spol. s r.o.</footer>
   </main>
+
+<script>
+  var T = {
+    cs: {
+      pageTitle: "Vzdálená podpora – Vladimír Šmída",
+      title: "Vzdálená podpora",
+      intro: "Klikněte na tlačítko a stáhněte si program pro vzdálené připojení.",
+      btn: "Stáhnout TeamViewer",
+      btnSub: "QuickSupport pro Windows / Mac",
+      step1: "Spusťte stažený soubor.",
+      step2: "Nadiktujte mi zobrazené <b>ID</b>.",
+      switchLabel: "English"
+    },
+    en: {
+      pageTitle: "Remote support – Vladimír Šmída",
+      title: "Remote support",
+      intro: "Click the button to download the remote connection tool.",
+      btn: "Download TeamViewer",
+      btnSub: "QuickSupport for Windows / Mac",
+      step1: "Run the downloaded file.",
+      step2: "Read me the <b>ID</b> shown on your screen.",
+      switchLabel: "Čeština"
+    }
+  };
+
+  function setLang(l) {
+    var t = T[l];
+    document.documentElement.lang = l;
+    document.title = t.pageTitle;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.innerHTML = t[el.getAttribute("data-i18n")];
+    });
+    document.getElementById("lang-label").textContent = t.switchLabel;
+    document.getElementById("flag-en").hidden = (l === "en");
+    document.getElementById("flag-cs").hidden = (l === "cs");
+    document.getElementById("lang").setAttribute("aria-label", l === "cs" ? "Switch to English" : "Přepnout do češtiny");
+    try { localStorage.setItem("lang", l); } catch (e) {}
+    current = l;
+  }
+
+  var current = "cs", saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  var param = new URLSearchParams(location.search).get("lang");
+  var start = (param === "en" || param === "cs") ? param
+            : (saved === "en" || saved === "cs") ? saved
+            : (/^cs|^sk/i.test(navigator.language || "") ? "cs" : "en");
+  setLang(start);
+
+  document.getElementById("lang").addEventListener("click", function () {
+    setLang(current === "cs" ? "en" : "cs");
+  });
+</script>
 </body>
 </html>
